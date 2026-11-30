@@ -4,6 +4,8 @@ import { createHash } from 'crypto';
 const PIXEL_ID = process.env.META_PIXEL_ID || '3060099974357690';
 const ACCESS_TOKEN = process.env.META_ACCESS_TOKEN;
 const API_VERSION = process.env.META_API_VERSION || 'v25.0';
+// Only while checking in Events Manager > Test events; remove afterwards (test events are not used for ads).
+const TEST_CODE = process.env.META_TEST_EVENT_CODE;
 
 export const sha256 = (v) => createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex');
 
@@ -36,7 +38,7 @@ export async function sendMetaEvent(event) {
     const res = await fetch(`https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events?access_token=${ACCESS_TOKEN}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: [{ event_time: Math.floor(Date.now() / 1000), action_source: 'website', ...event }] }),
+      body: JSON.stringify({ ...(TEST_CODE ? { test_event_code: TEST_CODE } : {}), data: [{ event_time: Math.floor(Date.now() / 1000), action_source: 'website', ...event }] }),
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) console.error('Meta CAPI error:', await res.json().catch(() => res.status));

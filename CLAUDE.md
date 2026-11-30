@@ -24,7 +24,7 @@ Windows PowerShell 5.1 does not support `&&`; use `;` instead.
 Both apps read `.env.local`, which git ignores. Never commit it.
 
 - Both: `MONGODB_URI`, `MONGODB_DB=thegifts`, `NEXT_PUBLIC_SITE_URL`
-- Web also: `META_ACCESS_TOKEN` (Meta Conversions API, from Events Manager; set on Vercel only). Optional `META_PIXEL_ID`, `META_API_VERSION`.
+- Web also: `META_ACCESS_TOKEN` (Meta Conversions API, from Events Manager; set on Vercel only). Optional `META_PIXEL_ID`, `META_API_VERSION`, and `META_TEST_EVENT_CODE` (only while testing in Events Manager; remove after, or real events count as test traffic).
 - Admin also: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `ADMIN_SECRET`
 
 Use the same database values in both apps. On Vercel, admin's `NEXT_PUBLIC_SITE_URL` must be the storefront URL, not localhost.
