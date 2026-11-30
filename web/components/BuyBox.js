@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCart } from './CartProvider';
 import { Price } from './Currency';
 import { IconBag, IconShare, IconUpload, IconWhatsApp } from './Icons';
 import { salePrice } from '@/lib/utils';
+import { trackEvent } from '@/lib/pixel';
 
 export const VAR_LABELS = { size: 'Size', color: 'Color', quantity: 'Quantity', suitColor: 'Suit Color' };
 
@@ -92,6 +93,10 @@ export default function BuyBox({ product, whatsapp, suggestions = [], intro, chi
 
   const price = unitPrice(product, chosen, mods);
 
+  useEffect(() => {
+    trackEvent('ViewContent', { value: salePrice(product.price), content_ids: [String(product._id)], content_name: product.name });
+  }, [product._id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function buildItem() {
     const formFields = product.form?.fields || [];
     for (const f of formFields) {
@@ -125,6 +130,7 @@ export default function BuyBox({ product, whatsapp, suggestions = [], intro, chi
     const item = buildItem();
     if (!item) return;
     add(item, { silent: true });
+    trackEvent('AddToCart', { value: item.price, content_ids: [String(item.productId)], content_name: item.name });
     openCart(suggestions);
   }
 

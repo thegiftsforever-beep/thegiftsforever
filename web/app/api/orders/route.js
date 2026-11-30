@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { getSite } from '@/lib/data';
 import { dbConnect } from '@/lib/db';
 import { Order, Product, nextSeq } from '@/lib/models';
 import { deliveryFee, salePrice } from '@/lib/utils';
+import { sendMetaEvent, userDataFrom } from '@/lib/metaCapi';
 
 export const runtime = 'nodejs';
 
@@ -68,6 +69,21 @@ export async function POST(req) {
     status: 'new',
     website: req.headers.get('host') || '',
   });
+
+  // Meta Conversions API Purchase, with the total worked out here (never the browser's number).
+  const meta = body.meta || {};
+  if (typeof meta.eventId === 'string' && meta.eventId.length <= 200) {
+    const user_data = userDataFrom(req, { email: customer.email, phone: customer.phone, fbp: meta.fbp, fbc: meta.fbc });
+    after(() =>
+      sendMetaEvent({
+        event_name: 'Purchase',
+        event_id: meta.eventId,
+        event_source_url: typeof meta.url === 'string' ? meta.url.slice(0, 500) : undefined,
+        user_data,
+        custom_data: { value: order.total, currency: 'PKR', content_type: 'product', content_ids: items.map((i) => String(i.product)), order_id: String(order.oid) },
+      }),
+    );
+  }
 
   return NextResponse.json({ success: true, oid: order.oid, total: order.total });
 }

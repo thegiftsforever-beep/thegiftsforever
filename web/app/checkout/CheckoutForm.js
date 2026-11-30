@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PhotoInput } from '@/components/BuyBox';
 import { useCart } from '@/components/CartProvider';
 import { Price } from '@/components/Currency';
 import Steps from '@/components/Steps';
 import { IconCopy, IconGift } from '@/components/Icons';
 import { PROVINCES } from '@/lib/utils';
+import { metaCookies, newEventId, trackEvent } from '@/lib/pixel';
 
 function DetailLine({ line }) {
   const [copied, setCopied] = useState(false);
@@ -74,19 +75,29 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
   const fee = free ? 0 : Number(option?.price || 0);
   const today = new Date().toLocaleDateString('en-CA');
 
+  const checkoutSent = useRef(false);
+  useEffect(() => {
+    if (!ready || !items.length || checkoutSent.current) return;
+    checkoutSent.current = true;
+    trackEvent('InitiateCheckout', { value: subtotal, content_ids: items.map((i) => String(i.productId)), num_items: items.reduce((s, i) => s + i.qty, 0) });
+  }, [ready, items, subtotal]);
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setError('');
     const receiver = gift ? f.receiver : { ...f.receiver, name: f.customer.name, phone: f.customer.phone };
+    const eventId = newEventId();
     const res = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...f, receiver, items: items.map(({ productId, qty, variations, modifiers, options }) => ({ productId, qty, variations, modifiers, options })) }),
+      body: JSON.stringify({ ...f, receiver, meta: { eventId, url: window.location.href, ...metaCookies() }, items: items.map(({ productId, qty, variations, modifiers, options }) => ({ productId, qty, variations, modifiers, options })) }),
     });
     const d = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(d.error || 'Something went wrong, please try again.');
+    // Same event id as the server's Purchase, so Meta counts the order once.
+    window.fbq?.('track', 'Purchase', { value: d.total, currency: 'PKR', content_type: 'product', content_ids: items.map((i) => String(i.productId)) }, { eventID: eventId });
     clear();
     router.push(`/order-success/${d.oid}`);
   }
