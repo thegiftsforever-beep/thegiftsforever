@@ -81,10 +81,34 @@ export function PhotoInput({ value, onChange, label }) {
   );
 }
 
+/**
+ * Variation groups with their title. A first row named like "T-Shirt Size" with no price (how titles were
+ * typed before the Title box existed) becomes the title instead of an option.
+ */
+export function variationGroups(variations = {}) {
+  const out = [];
+  for (const [g, list] of Object.entries(variations || {})) {
+    if (g === 'titles' || !Array.isArray(list) || !list.length) continue;
+    const word = VAR_LABELS[g] || g;
+    let title = variations.titles?.[g]?.trim() || '';
+    const first = list[0];
+    const firstText = String(first?.label || first?.value || '').trim();
+    let rest = list;
+    if (first && !first.price && list.length > 1 && new RegExp(`\\s${word}$`, 'i').test(firstText)) {
+      title ||= firstText.replace(new RegExp(`\\s*${word}$`, 'i'), '');
+      rest = list.slice(1);
+    }
+    const opts = rest.filter((o) => o?.value);
+    if (opts.length) out.push({ key: g, word, heading: title ? `${title} ${word}` : word, opts });
+  }
+  return out;
+}
+
 export default function BuyBox({ product, whatsapp, suggestions = [], intro, children }) {
   const { add, openCart } = useCart();
-  const groups = Object.entries(product.variations || {}).filter(([, opts]) => opts?.length);
-  const [chosen, setChosen] = useState(() => Object.fromEntries(groups.map(([g, opts]) => [g, opts[0].value])));
+  const groups = variationGroups(product.variations);
+  // Nothing is preselected: the customer picks each option (dropdowns show "Select Size").
+  const [chosen, setChosen] = useState(() => Object.fromEntries(groups.map((g) => [g.key, g.opts.length === 1 ? g.opts[0].value : ''])));
   const [mods, setMods] = useState([]);
   const [fields, setFields] = useState({});
   const [photos, setPhotos] = useState(() => Array(product.imagesNeed || 0).fill(''));
@@ -99,15 +123,16 @@ export default function BuyBox({ product, whatsapp, suggestions = [], intro, chi
 
   function buildItem() {
     const formFields = product.form?.fields || [];
+    for (const g of groups) if (!chosen[g.key]) return setError(`Please select ${g.heading}`);
     for (const f of formFields) {
       if (f.required && !fields[f.name]) return setError(`Please fill “${f.label}”`);
     }
     if (photos.some((p) => !p)) return setError(`Please upload ${photos.length} photo${photos.length > 1 ? 's' : ''} for this gift`);
     setError('');
     const options = {};
-    for (const [g, v] of Object.entries(chosen)) {
-      const opt = product.variations[g].find((o) => o.value === v);
-      options[VAR_LABELS[g] || g] = opt?.label || v;
+    for (const g of groups) {
+      const opt = g.opts.find((o) => o.value === chosen[g.key]);
+      options[g.heading] = opt?.label || chosen[g.key];
     }
     if (mods.length) options['Add-ons'] = mods.join(', ');
     for (const f of formFields) if (fields[f.name]) options[f.label] = fields[f.name];
@@ -152,24 +177,30 @@ export default function BuyBox({ product, whatsapp, suggestions = [], intro, chi
       </div>
       {intro}
 
-      {groups.map(([g, opts]) => (
-        <div key={g} className="mt-6">
-          <div className="mb-2 text-sm font-semibold">{VAR_LABELS[g] || g}: <span className="font-normal text-muted">{opts.find((o) => o.value === chosen[g])?.label || chosen[g]}</span></div>
-          <div className="flex flex-wrap gap-2">
-            {opts.map((o) => (
-              <button
-                key={o.value}
-                type="button"
-                onClick={() => setChosen((c) => ({ ...c, [g]: o.value }))}
-                className={`rounded-full border px-4 py-2 text-sm transition ${chosen[g] === o.value ? 'border-wine bg-wine text-ink' : 'border-ink/15 bg-white hover:border-wine'}`}
+      {groups.length > 0 && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {groups.map((g) => (
+            <label key={g.key} className="block">
+              <span className="mb-1.5 block text-sm font-semibold">
+                {g.heading} <span className="text-red-600">*</span>
+              </span>
+              <select
+                value={chosen[g.key]}
+                onChange={(e) => setChosen((c) => ({ ...c, [g.key]: e.target.value }))}
+                className={`field cursor-pointer ${chosen[g.key] ? '' : 'text-muted'}`}
               >
-                {o.label || o.value}
-                {o.price ? <span className="ml-1 opacity-70">+<Price value={o.price} /></span> : null}
-              </button>
-            ))}
-          </div>
+                <option value="">Select {g.word}</option>
+                {g.opts.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label || o.value}
+                    {o.price ? ` (+Rs. ${Number(o.price).toLocaleString()})` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
         </div>
-      ))}
+      )}
 
       {product.modifiers?.length > 0 && (
         <div className="mt-6">

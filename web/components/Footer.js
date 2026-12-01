@@ -9,8 +9,7 @@ export default function Footer({ site, categories, pages }) {
         <div>
           <Logo light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed">
-            Handpicked flowers, gourmet hampers and keepsake gift boxes — wrapped with love and delivered to your
-            loved ones across Pakistan, from anywhere in the world.
+            The Gifts Forever is an online gifting company offering beautiful flowers, cakes, chocolates, perfumes, gift baskets, and customized hampers. We make it easy to send thoughtful gifts to your loved ones in Pakistan from the USA, UK, UAE, Canada, Australia, and worldwide for every special occasion.
           </p>
           <div className="mt-6 flex gap-3">
             {SOCIALS.filter(([k]) => site.social[k]).map(([k, I]) => (

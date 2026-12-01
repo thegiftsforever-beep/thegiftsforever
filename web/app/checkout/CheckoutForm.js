@@ -11,22 +11,51 @@ import { IconCopy, IconGift } from '@/components/Icons';
 import { PROVINCES } from '@/lib/utils';
 import { metaCookies, newEventId, trackEvent } from '@/lib/pixel';
 
-function DetailLine({ line }) {
+const LABEL_WORDS = /^(account|acc|a\/c|iban|title|name|number|no\.?|bank|branch|swift|code|mobile|phone|wallet|holder|raast|id)\b/i;
+
+/**
+ * Turns payment detail lines into { label, value } rows. Accepts "Label: value" lines and also a label
+ * line followed by its value on the next line (how the admin often types them).
+ */
+function paymentRows(details) {
+  const lines = String(details || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const rows = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const c = l.indexOf(':');
+    const next = lines[i + 1];
+    if (c > 0 && c < 40 && l.slice(c + 1).trim()) rows.push({ label: l.slice(0, c).trim(), value: l.slice(c + 1).trim() });
+    else if (c > 0 && c === l.length - 1 && next) rows.push({ label: l.slice(0, -1).trim(), value: lines[++i] });
+    else if (LABEL_WORDS.test(l) && l.length < 30 && next && !next.includes(':') && !LABEL_WORDS.test(next)) rows.push({ label: l, value: lines[++i] });
+    else rows.push({ label: '', value: l });
+  }
+  return rows;
+}
+
+/** Account numbers, IBANs and mobile numbers get a Copy button. */
+const copyable = (v) => (v.match(/\d/g) || []).length >= 6;
+
+function DetailLine({ label, value }) {
   const [copied, setCopied] = useState(false);
-  const i = line.indexOf(':');
-  const label = i > 0 ? line.slice(0, i) : '';
-  const value = (i > 0 ? line.slice(i + 1) : line).trim();
-  if (!value) return <p className="font-semibold">{label || line}</p>;
+  if (!label && !copyable(value)) return <p className="text-sm text-muted">{value}</p>;
+  if (!copyable(value)) {
+    return (
+      <div className="flex items-start justify-between gap-4 text-sm">
+        <span className="shrink-0 whitespace-nowrap text-muted">{label}</span>
+        <span className="text-right font-bold uppercase tracking-wide">{value}</span>
+      </div>
+    );
+  }
   return (
     <div>
-      {label && <p className="mb-1 text-sm font-semibold">{label}</p>}
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-cream px-3 py-2">
-        <span className="break-all font-mono text-sm font-semibold">{value}</span>
+      {label && <p className="mb-1.5 text-sm font-semibold">{label}</p>}
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-cream px-3.5 py-3">
+        <span className="break-all font-mono text-[15px] font-bold tracking-wide">{value}</span>
         <button
           type="button"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(value);
+              await navigator.clipboard.writeText(value.replace(/\s/g, ''));
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             } catch {}
@@ -215,8 +244,8 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
                       {p.name}
                     </label>
                     {active && p.details && (
-                      <div className="mt-4 space-y-3 rounded-xl bg-white p-3">
-                        {p.details.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => <DetailLine key={l} line={l} />)}
+                      <div className="mt-4 space-y-4 rounded-xl border border-ink/5 bg-white p-4 shadow-sm">
+                        {paymentRows(p.details).map((r, i) => <DetailLine key={i} {...r} />)}
                       </div>
                     )}
                   </div>

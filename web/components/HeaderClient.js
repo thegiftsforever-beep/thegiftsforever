@@ -39,18 +39,18 @@ export default function HeaderClient({ menu, site }) {
   ];
 
   const searchBox = (
-    <form onSubmit={submit} className="flex w-full items-center gap-2 rounded-full border border-ink/10 bg-white py-1 pl-4 pr-1 shadow-sm">
+    <form onSubmit={submit} className="flex h-[46px] w-full items-center gap-2 rounded-full border border-ink/10 bg-white pl-4 pr-1.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus-within:border-wine focus-within:ring-2 focus-within:ring-wine/30">
       <IconSearch width={18} height={18} className="shrink-0 text-muted" />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search roses, chocolates, cakes…" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none" />
-      <button className="rounded-full bg-wine px-4 py-1.5 text-sm font-semibold text-ink">Search</button>
+      <button className="h-[34px] shrink-0 rounded-full bg-wine px-5 text-[13.5px] font-semibold text-ink">Search</button>
     </form>
   );
 
   return (
     <>
       <div className="bg-wine text-[12.5px] text-ink">
-        <div className="container-x flex h-9 items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="flex h-[38px] w-full items-center justify-between gap-4 px-4 font-medium md:px-7">
+          <div className="flex min-w-0 items-center gap-6">
             <a href={`tel:${site.phone.replace(/\s/g, '')}`} className="flex shrink-0 items-center gap-1.5 hover:text-ink">
               <IconPhone width={14} height={14} /> {site.phone}
             </a>
@@ -58,7 +58,7 @@ export default function HeaderClient({ menu, site }) {
               <IconMail width={14} height={14} /> {site.email}
             </a>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             {SOCIALS.filter(([k]) => site.social[k]).map(([k, I]) => (
               <a key={k} href={site.social[k]} target="_blank" rel="noreferrer" aria-label={k} className="hover:text-ink">
                 <I width={15} height={15} />
@@ -69,26 +69,28 @@ export default function HeaderClient({ menu, site }) {
       </div>
 
       <header className={`sticky top-0 z-40 border-b transition ${scrolled ? 'border-ink/5 bg-cream/90 shadow-sm backdrop-blur-md' : 'border-ink/5 bg-cream'}`}>
-        <div className="container-x flex h-[76px] items-center gap-4">
+        <div className="flex h-[76px] w-full items-center gap-4 px-4 md:px-7">
           <button onClick={() => setOpen(true)} className="-ml-1 p-1 xl:hidden" aria-label="Open menu">
             <IconMenu />
           </button>
           <Logo />
-          <div className="mx-auto hidden w-full max-w-xl md:block">{searchBox}</div>
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div className="hidden min-w-0 flex-1 justify-center px-8 md:flex">
+            <div className="w-full max-w-[720px]">{searchBox}</div>
+          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-[18px] md:ml-0">
             <CurrencySelect />
-            <Link href="/cart" className="relative ml-2 p-1 text-ink transition hover:text-wine-ink" aria-label="Cart">
-              <IconCart width={34} height={34} strokeWidth={2} />
+            <Link href="/cart" className="relative py-2 pl-2 text-ink transition hover:text-wine-ink" aria-label="Cart">
+              <IconCart width={28} height={28} strokeWidth={2} />
               {count > 0 && (
-                <span className="absolute -left-3 top-2.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-wine px-1 text-[11px] font-bold text-ink">
+                <span className="absolute -right-2 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-wine-ink px-1 text-[10.5px] font-bold text-white">
                   {count}
                 </span>
               )}
             </Link>
           </div>
         </div>
-        <div className="container-x pb-3 md:hidden">{searchBox}</div>
-        <nav className="container-x hidden h-11 items-center justify-center gap-7 border-t border-ink/5 xl:flex">
+        <div className="px-4 pb-3 md:hidden">{searchBox}</div>
+        <nav className="hidden h-12 w-full items-center justify-center gap-8 border-t border-ink/[0.08] px-7 xl:flex">
           {links.map(([l, h]) => (
             <Link key={h} href={h} className={`whitespace-nowrap text-[14.5px] font-medium transition hover:text-wine-ink ${pathname === h ? 'text-wine-ink' : 'text-ink/80'}`}>
               {l}

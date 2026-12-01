@@ -55,11 +55,11 @@ export async function getSlides() {
 /** Featured categories (home sort order) with their first products, for the home page rows. */
 export async function getHomeRows(perRow = 8) {
   await dbConnect();
-  const cats = await Category.find({ ...visible, featured: true }, 'name slug').sort({ homeSort: 1, name: 1 }).limit(14).lean();
+  const cats = await Category.find({ ...visible, featured: true }, 'name slug includeFrom').sort({ homeSort: 1, name: 1 }).limit(14).lean();
   const rows = await Promise.all(
-    cats.map(async (c) => ({
+    cats.map(async ({ includeFrom, ...c }) => ({
       category: c,
-      products: await Product.find({ ...visible, $or: [{ category: c._id }, { categories: c._id }] }, CARD).populate('tags', 'name')
+      products: await Product.find({ ...visible, $or: [{ category: { $in: [c._id, ...(includeFrom || [])] } }, { categories: { $in: [c._id, ...(includeFrom || [])] } }] }, CARD).populate('tags', 'name')
         .sort({ featured: -1, createdAt: -1 })
         .limit(perRow)
         .lean(),
@@ -86,7 +86,9 @@ const SORTS = {
 
 async function getCategoryProductsUncached(categoryId, { sort = 'featured', page = 1, limit = 24, min, max } = {}) {
   await dbConnect();
-  const filter = { ...visible, $or: [{ category: categoryId }, { categories: categoryId }] };
+  const cat = await Category.findById(categoryId, 'includeFrom').lean();
+  const ids = [categoryId, ...(cat?.includeFrom || [])];
+  const filter = { ...visible, $or: [{ category: { $in: ids } }, { categories: { $in: ids } }] };
   if (min || max) filter.price = { ...(min ? { $gte: Number(min) } : {}), ...(max ? { $lte: Number(max) } : {}) };
   const order = sort === 'featured' ? { featuredOnCategory: -1, featured: -1, createdAt: -1 } : SORTS[sort] || SORTS.latest;
   const [items, total] = await Promise.all([

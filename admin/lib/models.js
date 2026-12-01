@@ -45,6 +45,8 @@ const CategorySchema = new Schema(
     parent: { type: ObjectId, ref: 'Category', default: null },
     alsoIn: [{ type: ObjectId, ref: 'Category' }],
     modifierCategories: [{ type: ObjectId, ref: 'Category' }],
+    // This category's page also lists every product of these categories (e.g. Gifts for Mother shows Gifts for Her).
+    includeFrom: [{ type: ObjectId, ref: 'Category' }],
     image: String,
     imageName: String,
     metaTitle: String,
@@ -97,6 +99,8 @@ const ProductSchema = new Schema(
       color: [VariationOption],
       quantity: [VariationOption],
       suitColor: [VariationOption],
+      // Shown before the group name on the product page, e.g. "T-Shirt" gives "T-Shirt Size".
+      titles: { size: String, color: String, quantity: String, suitColor: String },
     },
     modifiers: [VariationOption],
     suggestionCategory: { type: ObjectId, ref: 'Category', default: null },

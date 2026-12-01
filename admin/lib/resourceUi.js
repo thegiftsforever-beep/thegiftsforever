@@ -125,6 +125,7 @@ export const UI = {
       { key: 'slug', label: 'Category Slug', type: 'text', optional: true, placeholder: 'Category Slug' },
       { key: 'parent', label: 'Parent Category:', type: 'select', source: 'categories', optional: true, placeholder: '-- Select Parent Category --', hint: 'Choose a parent to make this a sub category. It shows as a box on the parent category page.' },
       { key: 'alsoIn', label: 'Suggestions Category:', type: 'checklist', source: 'categories', optional: true, hint: 'Also show this category as a sub category inside every category ticked here.' },
+      { key: 'includeFrom', label: 'Also Show Products From:', type: 'checklist', source: 'categories', optional: true, hint: 'Every product of the ticked categories also shows on this category page, including products added later.' },
       { key: 'modifierCategories', label: 'Modifiers:', type: 'checklist', source: 'categories', optional: true, hint: 'Products from the ticked categories show under the buttons on every product page of this category.' },
       { key: 'image', label: 'Image', type: 'image', folder: 'misc' },
       { key: 'imageName', label: 'Image Name', type: 'text', optional: true, placeholder: 'Image Name (alt text)' },

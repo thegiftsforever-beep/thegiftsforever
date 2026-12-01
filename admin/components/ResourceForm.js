@@ -113,6 +113,12 @@ function Variations({ value = {}, onChange }) {
         return (
           <div key={group} className="mb-6">
             <div className="label">{label}</div>
+            <input
+              className="input mb-2"
+              placeholder={`Title before "${label}" on the website, e.g. T-Shirt → T-Shirt ${label}`}
+              value={v.titles?.[group] || ''}
+              onChange={(e) => onChange({ ...v, titles: { ...(v.titles || {}), [group]: e.target.value } })}
+            />
             {list.map((row, i) => (
               <div key={i} className="mb-2 grid grid-cols-[1fr_1fr_110px_32px] items-center gap-3">
                 <input className="input" placeholder="Select or type value" value={row.value || ''} onChange={(e) => set(group, list.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)))} />
