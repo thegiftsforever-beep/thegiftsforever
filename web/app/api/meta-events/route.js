@@ -4,7 +4,7 @@ import { sendMetaEvent, userDataFrom } from '@/lib/metaCapi';
 export const runtime = 'nodejs';
 
 // Purchase is not accepted here: the order API sends it with the real total from the database.
-const ALLOWED = ['ViewContent', 'AddToCart', 'InitiateCheckout'];
+const ALLOWED = ['ViewContent', 'AddToCart', 'InitiateCheckout', 'AddPaymentInfo'];
 const SITE = /^https:\/\/(www\.)?thegiftsforever\.com(\/|$)/;
 
 /** Server copy of browser Pixel events (same event_id, so Meta counts each once). */

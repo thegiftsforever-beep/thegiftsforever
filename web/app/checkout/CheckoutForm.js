@@ -111,8 +111,17 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
     trackEvent('InitiateCheckout', { value: subtotal, content_ids: items.map((i) => String(i.productId)), num_items: items.reduce((s, i) => s + i.qty, 0) });
   }, [ready, items, subtotal]);
 
+  // AddPaymentInfo: once, when the customer first picks a payment method, uploads the screenshot or submits.
+  const paymentSent = useRef(false);
+  function paymentInfoAdded() {
+    if (paymentSent.current || !items.length) return;
+    paymentSent.current = true;
+    trackEvent('AddPaymentInfo', { value: Number(subtotal), content_ids: items.map((i) => String(i.productId)) });
+  }
+
   async function submit(e) {
     e.preventDefault();
+    paymentInfoAdded();
     setBusy(true);
     setError('');
     const receiver = gift ? f.receiver : { ...f.receiver, name: f.customer.name, phone: f.customer.phone };
@@ -241,7 +250,7 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
                 return (
                   <div key={p.name} className={`rounded-2xl border p-4 ${active ? 'border-wine bg-blush/40' : 'border-ink/10'}`}>
                     <label className="flex cursor-pointer items-center gap-3 font-semibold">
-                      <input type="radio" name="pay" value={p.name} checked={active} onChange={t('paymentMethod').onChange} className="accent-[#d8a2a2]" />
+                      <input type="radio" name="pay" value={p.name} checked={active} onChange={(e) => { t('paymentMethod').onChange(e); paymentInfoAdded(); }} className="accent-[#d8a2a2]" />
                       {p.name}
                     </label>
                     {active && p.details && (
@@ -254,7 +263,7 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
               })}
             </div>
             <div className="mt-4">
-              <PhotoInput label="Payment screenshot" value={f.paymentProof} onChange={(u) => setF((x) => ({ ...x, paymentProof: u }))} />
+              <PhotoInput label="Payment screenshot" value={f.paymentProof} onChange={(u) => { setF((x) => ({ ...x, paymentProof: u })); paymentInfoAdded(); }} />
             </div>
           </div>
 
