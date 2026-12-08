@@ -33,7 +33,7 @@ export async function POST(req) {
     event_name: b.event_name,
     event_id: b.event_id,
     event_source_url: b.event_source_url,
-    user_data: userDataFrom(req, { fbp: b.fbp, fbc: b.fbc }),
+    user_data: userDataFrom(req, { emHash: b.em, phHash: b.ph, fbp: b.fbp, fbc: b.fbc }),
     ...(Object.keys(custom).length ? { custom_data: custom } : {}),
   });
   return NextResponse.json({ success: ok });

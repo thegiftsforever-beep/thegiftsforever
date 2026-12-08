@@ -9,7 +9,7 @@ import { Price } from '@/components/Currency';
 import Steps from '@/components/Steps';
 import { IconCopy, IconGift } from '@/components/Icons';
 import { PROVINCES } from '@/lib/utils';
-import { metaCookies, newEventId, trackEvent } from '@/lib/pixel';
+import { metaCookies, newEventId, rememberCustomer, trackEvent } from '@/lib/pixel';
 
 const LABEL_WORDS = /^(account|acc|a\/c|iban|title|name|number|no\.?|bank|branch|swift|code|mobile|phone|wallet|holder|raast|id)\b/i;
 
@@ -127,6 +127,7 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
     if (!res.ok) return setError(d.error || 'Something went wrong, please try again.');
     // Same event id as the server's Purchase, so Meta counts the order once.
     window.fbq?.('track', 'Purchase', { value: d.total, currency: 'PKR', content_type: 'product', content_ids: items.map((i) => String(i.productId)) }, { eventID: eventId });
+    rememberCustomer(f.customer);
     clear();
     router.push(`/order-success/${d.oid}`);
   }

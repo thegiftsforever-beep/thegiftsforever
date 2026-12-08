@@ -16,16 +16,45 @@ function phoneDigits(v) {
   return d;
 }
 
-/** Browser details Meta uses to match the event to a person. */
-export function userDataFrom(req, { email, phone, fbp, fbc } = {}) {
-  const u = {};
+const isHash = (v) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
+
+/** Vercel's location headers, normalised and hashed as Meta asks (lowercase, no spaces). */
+function geo(req) {
+  const h = (k) => {
+    const v = req.headers.get(k);
+    try {
+      return v ? decodeURIComponent(v).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    } catch {
+      return '';
+    }
+  };
+  const out = {};
+  const ct = h('x-vercel-ip-city');
+  const st = h('x-vercel-ip-country-region');
+  const zp = h('x-vercel-ip-postal-code');
+  const country = h('x-vercel-ip-country');
+  if (ct) out.ct = [sha256(ct)];
+  if (st) out.st = [sha256(st)];
+  if (zp) out.zp = [sha256(zp)];
+  if (country) out.country = [sha256(country)];
+  return out;
+}
+
+/**
+ * Details Meta uses to match the event to a person. email/phone are plain (order API) and are hashed
+ * here; emHash/phHash are already hashed in the browser (a returning customer's earlier order).
+ */
+export function userDataFrom(req, { email, phone, emHash, phHash, fbp, fbc } = {}) {
+  const u = geo(req);
   const ua = req.headers.get('user-agent');
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim();
   if (ua) u.client_user_agent = ua;
   if (ip) u.client_ip_address = ip;
   if (email && typeof email === 'string') u.em = [sha256(email)];
+  else if (isHash(emHash)) u.em = [emHash];
   const p = phoneDigits(phone);
   if (p.length >= 10) u.ph = [sha256(p)];
+  else if (isHash(phHash)) u.ph = [phHash];
   if (typeof fbp === 'string' && fbp.length < 200) u.fbp = fbp;
   if (typeof fbc === 'string' && fbc.length < 500) u.fbc = fbc;
   return u;
