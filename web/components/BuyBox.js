@@ -6,6 +6,7 @@ import { Price } from './Currency';
 import { IconBag, IconShare, IconUpload, IconWhatsApp } from './Icons';
 import { salePrice } from '@/lib/utils';
 import { trackEvent } from '@/lib/pixel';
+import { LIVE_URL } from '@/lib/site';
 
 export const VAR_LABELS = { size: 'Size', color: 'Color', quantity: 'Quantity', suitColor: 'Suit Color' };
 
@@ -253,7 +254,7 @@ export default function BuyBox({ product, whatsapp, suggestions = [], intro, chi
 
       <p className="mt-6 text-sm font-semibold">
         Want to customize this gift? 💝 Add anything you want, just contact us on{' '}
-        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi, I want to customize: ${product.name}`)}`} target="_blank" rel="noreferrer" className="text-[#128C7E] underline">WhatsApp!</a>
+        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi, I want to customize: ${product.name}\n${LIVE_URL}/product/${product.slug}`)}`} target="_blank" rel="noreferrer" className="text-[#128C7E] underline">WhatsApp!</a>
       </p>
       <p className="mt-3 rounded-xl bg-blush/60 p-3 text-sm">💝 Please Read: If an item is unavailable, we may include a similar item of the same value.</p>
 
@@ -262,7 +263,7 @@ export default function BuyBox({ product, whatsapp, suggestions = [], intro, chi
           <IconBag width={18} height={18} /> Add to cart
         </button>
         <a
-          href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi, I want to order: ${product.name}`)}`}
+          href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi, I want to order: ${product.name}\n${LIVE_URL}/product/${product.slug}`)}`}
           target="_blank"
           rel="noreferrer"
           className="btn-wine bg-[#25D366]! py-3.5 shadow-none hover:bg-[#1ea952]!"

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Logo from './Logo';
+import { LIVE_URL } from '@/lib/site';
 import { useCart } from './CartProvider';
 import { CurrencySelect } from './Currency';
 import { IconCart, IconMail, IconMenu, IconPhone, IconSearch, IconWhatsApp, IconX, SOCIALS } from './Icons';
@@ -128,7 +129,7 @@ export default function HeaderClient({ menu, site }) {
 
       {/* floating WhatsApp */}
       <a
-        href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi! I want to order a gift.')}`}
+        href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(pathname?.startsWith('/product/') ? `Hi! I want to order this gift:\n${LIVE_URL}${pathname}` : 'Hi! I want to order a gift.')}`}
         target="_blank"
         rel="noreferrer"
         aria-label="Chat on WhatsApp"
