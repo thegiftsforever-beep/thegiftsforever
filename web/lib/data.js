@@ -20,6 +20,7 @@ export const getSite = cache(async () => {
     email: w?.email || 'hello@thegiftsforever.com',
     address: w?.address || 'Karachi, Pakistan',
     homeContent: w?.homeContent || '',
+    seo: { title: w?.metaTitle || '', description: w?.metaDescription || '', keywords: w?.metaKeywords || '' },
     homeFaqs: (w?.homeFaqs || []).map(({ q, a }) => ({ q, a })),
     delivery: w?.deliveryOptions?.length ? w.deliveryOptions.map(({ name, price }) => ({ name, price })) : DEFAULT_DELIVERY,
     freeOver: w?.freeDeliveryOver ?? 10000,

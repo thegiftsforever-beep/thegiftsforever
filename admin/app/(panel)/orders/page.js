@@ -32,18 +32,77 @@ function Modal({ title, onClose, children, wide }) {
   );
 }
 
-function OrderView({ o }) {
+/** wa.me link for a Pakistani or international number: digits only, a leading 0 becomes 92. */
+const waLink = (phone) => {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '92' + d.slice(1);
+  return `https://wa.me/${d}`;
+};
+
+function WaButton({ phone, label }) {
+  if (!phone) return null;
+  return (
+    <a href={waLink(phone)} target="_blank" rel="noreferrer" className="mt-1 mb-2 inline-block rounded bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1ea952]">
+      {label}
+    </a>
+  );
+}
+
+function ProfitBox({ o, onSaved }) {
+  const toast = useToast();
+  const [expense, setExpense] = useState(o.expense ? String(o.expense) : '');
+  const [busy, setBusy] = useState(false);
+  const exp = Number(expense) || 0;
+  const profit = (o.total || 0) - exp;
+  async function save() {
+    setBusy(true);
+    const res = await fetch(`/api/admin/orders/${o._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expense: exp, profit }),
+    });
+    setBusy(false);
+    if (res.ok) { toast('Expense saved'); onSaved?.({ ...o, expense: exp, profit }); } else toast('Save failed', 'error');
+  }
+  return (
+    <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <h4 className="mb-3 font-bold text-brand">Expense &amp; Profit</h4>
+      <div className="grid items-end gap-3 sm:grid-cols-4">
+        <div><div className="text-slate-500">Total</div><div className="text-base font-bold">{money(o.total)}</div></div>
+        <label className="block">
+          <span className="text-slate-500">Expense (PKR)</span>
+          <input type="number" min="0" className="input mt-1 py-1.5" value={expense} onChange={(e) => setExpense(e.target.value)} placeholder="e.g. 7000" />
+        </label>
+        <div><div className="text-slate-500">Profit</div><div className={`text-base font-bold ${profit < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{money(profit)}</div></div>
+        <button className="btn-primary py-2" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+      </div>
+    </div>
+  );
+}
+
+function OrderView({ o, onSaved }) {
   const Row = ({ k, v }) => (v ? <div className="flex gap-2 py-0.5"><span className="w-36 shrink-0 text-slate-500">{k}</span><span className="font-medium">{v}</span></div> : null);
   return (
     <div className="text-sm">
+      <div className="mb-4 flex flex-wrap gap-x-6 gap-y-1 rounded bg-slate-50 px-3 py-2">
+        <span><span className="text-slate-500">Placed:</span> <b>{fmt(o.createdAt)}</b></span>
+        <span><span className="text-slate-500">Shipping:</span> <b>{o.deliveryOption || '-'}</b></span>
+        <span><span className="text-slate-500">Payment:</span> <b>{o.paymentMethod}</b></span>
+        <span><span className="text-slate-500">Status:</span> <b>{o.status}</b></span>
+      </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div>
           <h4 className="mb-2 font-bold text-brand">Sender</h4>
-          <Row k="Name" v={o.customer?.name} /><Row k="Phone" v={o.customer?.phone} /><Row k="Email" v={o.customer?.email} /><Row k="Country" v={o.customer?.country} />
+          <Row k="Name" v={o.customer?.name} /><Row k="Phone" v={o.customer?.phone} />
+          <WaButton phone={o.customer?.phone} label="Send WhatsApp Msg" />
+          <Row k="Email" v={o.customer?.email} /><Row k="Country" v={o.customer?.country} />
         </div>
         <div>
           <h4 className="mb-2 font-bold text-brand">Receiver</h4>
-          <Row k="Name" v={o.receiver?.name} /><Row k="Phone" v={o.receiver?.phone} /><Row k="Province" v={o.receiver?.province} /><Row k="City" v={o.receiver?.city} /><Row k="Address" v={o.receiver?.address} />
+          <Row k="Name" v={o.receiver?.name} /><Row k="Phone" v={o.receiver?.phone} />
+          <WaButton phone={o.receiver?.phone} label="Send WhatsApp Msg (Receiver)" />
+          <Row k="Province" v={o.receiver?.province} /><Row k="City" v={o.receiver?.city} /><Row k="Address" v={o.receiver?.address} />
           <Row k="Delivery date" v={o.deliveryDate} /><Row k="Delivery time" v={o.deliveryTime} /><Row k="Delivery option" v={o.deliveryOption} />
         </div>
       </div>
@@ -77,7 +136,9 @@ function OrderView({ o }) {
         </tbody>
       </table>
       <div className="mt-3 ml-auto w-64 space-y-1">
+        <div className="flex justify-between"><span>Subtotal</span><span>{money(o.subtotal)}</span></div>
         <div className="flex justify-between"><span>Delivery</span><span>{money(o.deliveryFee)}</span></div>
+        <div className="flex justify-between border-t pt-1 font-bold"><span>Total</span><span>{money(o.total)}</span></div>
         <div className="flex justify-between text-slate-500"><span>Payment</span><span className="uppercase">{o.paymentMethod}</span></div>
       </div>
       {o.image && (
@@ -97,6 +158,7 @@ function OrderView({ o }) {
         </div>
       )}
       {o.notes && <p className="mt-3 text-slate-600"><b>Notes:</b> {o.notes}</p>}
+      <ProfitBox key={o._id} o={o} onSaved={onSaved} />
     </div>
   );
 }
@@ -167,7 +229,7 @@ export default function OrdersPage() {
         <div className="overflow-x-auto">
           <table className="data w-full min-w-[1100px]">
             <thead>
-              <tr>{['ID', 'D/T', 'Status', 'Image', 'Payment', 'Name', 'Number', 'Receiver Name', 'Receiver Number', 'Action'].map((h) => <th key={h}>{h}</th>)}</tr>
+              <tr>{['ID', 'D/T', 'Status', 'Image', 'Payment', 'Name', 'Number', 'Receiver Name', 'Receiver Number', 'Total', 'Profit', 'Action'].map((h) => <th key={h}>{h}</th>)}</tr>
             </thead>
             <tbody>
               {data.items?.map((o) => (
@@ -193,6 +255,8 @@ export default function OrdersPage() {
                   <td>{o.customer?.phone}</td>
                   <td>{o.receiver?.name}</td>
                   <td>{o.receiver?.phone}</td>
+                  <td className="whitespace-nowrap">{money(o.total)}</td>
+                  <td className="whitespace-nowrap">{o.expense ? <span className={o.profit < 0 ? 'text-red-600' : 'text-emerald-700'}>{money(o.profit)}</span> : <span className="text-xs text-slate-400">-</span>}</td>
                   <td>
                     <div className="flex gap-1">
                       <button onClick={() => setView(o)} className="rounded bg-sky-500 px-2 py-1 text-xs text-white">View</button>
@@ -203,14 +267,14 @@ export default function OrdersPage() {
                   </td>
                 </tr>
               ))}
-              {!data.items?.length && <tr><td colSpan={10}>No orders found</td></tr>}
+              {!data.items?.length && <tr><td colSpan={12}>No orders found</td></tr>}
             </tbody>
           </table>
         </div>
         <Pager page={page} pages={Math.max(1, Math.ceil(data.total / limit))} total={data.total} limit={limit} setPage={setPage} />
       </div>
 
-      {view && <Modal wide title={`Order #${view.oid}`} onClose={() => setView(null)}><OrderView o={view} /></Modal>}
+      {view && <Modal wide title={`Order #${view.oid}`} onClose={() => setView(null)}><OrderView o={view} onSaved={(n) => { setView(n); load(); }} /></Modal>}
       {edit && (
         <Modal title="Update Order Status" onClose={() => setEdit(null)}>
           <label className="mb-1 block text-sm text-slate-600">Status</label>

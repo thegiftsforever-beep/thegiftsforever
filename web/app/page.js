@@ -10,7 +10,16 @@ import { getAllCategories, getBlogs, getHomeRows, getReviews, getSite, getSlides
 import { img } from '@/lib/utils';
 import { SITE_URL } from '@/lib/site';
 
-export const metadata = { alternates: { canonical: '/' } };
+export async function generateMetadata() {
+  const { seo } = await getSite();
+  return {
+    ...(seo.title && { title: { absolute: seo.title } }),
+    ...(seo.description && { description: seo.description }),
+    ...(seo.keywords && { keywords: seo.keywords }),
+    ...((seo.title || seo.description) && { openGraph: { siteName: 'TheGiftsForever', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630 }], title: seo.title || undefined, description: seo.description || undefined } }),
+    alternates: { canonical: '/' },
+  };
+}
 
 const FALLBACK_SLIDES = [
   {

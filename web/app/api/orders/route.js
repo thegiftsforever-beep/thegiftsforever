@@ -1,9 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import { NextResponse, after } from 'next/server';
 import { getSite } from '@/lib/data';
 import { dbConnect } from '@/lib/db';
 import { Order, Product, nextSeq } from '@/lib/models';
 import { deliveryFee, salePrice } from '@/lib/utils';
 import { sendMetaEvent, userDataFrom } from '@/lib/metaCapi';
+import { ORDER_COOKIE } from '@/lib/orderAccess';
 
 export const runtime = 'nodejs';
 
@@ -50,8 +52,10 @@ export async function POST(req) {
   const option = site.delivery.find((d) => d.name === body.deliveryOption) || site.delivery[0];
   const payment = site.payments.find((p) => p.name === body.paymentMethod) || site.payments[0];
   const fee = deliveryFee(option, subtotal, site.freeOver, allFree);
+  const accessToken = randomBytes(24).toString('hex');
   const order = await Order.create({
     oid: await nextSeq('order'),
+    accessToken,
     items,
     customer,
     receiver,
@@ -85,5 +89,8 @@ export async function POST(req) {
     );
   }
 
-  return NextResponse.json({ success: true, oid: order.oid, total: order.total });
+  // Only the buyer's browser holds this cookie, so only they can open /thankyou for this order.
+  const res = NextResponse.json({ success: true, oid: order.oid, total: order.total });
+  res.cookies.set(ORDER_COOKIE, `${order.oid}.${accessToken}`, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
+  return res;
 }
