@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import Faqs from '@/components/Faqs';
 import { getBlog, getBlogs } from '@/lib/data';
 import { cleanHtml, hasH1, img } from '@/lib/utils';
+import { alt } from '@/lib/site';
 
 // Build each page on its first visit, then serve it from cache (revalidated with the layout, every 5 minutes).
 export async function generateStaticParams() {
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const b = await getBlog(slug);
   if (!b) return {};
-  return { title: b.metaTitle || b.title, description: b.metaDescription || b.excerpt, keywords: b.metaKeywords, alternates: { canonical: `/blogs/${b.slug}` }, openGraph: { type: 'article', images: b.coverImage ? [img(b.coverImage)] : undefined } };
+  return { title: b.metaTitle || b.title, description: b.metaDescription || b.excerpt, keywords: b.metaKeywords, alternates: alt(`/blogs/${b.slug}`), openGraph: { type: 'article', images: b.coverImage ? [img(b.coverImage)] : undefined } };
 }
 
 export default async function BlogPost({ params }) {

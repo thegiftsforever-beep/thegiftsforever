@@ -2,8 +2,9 @@ import PageHeader from '@/components/PageHeader';
 import ContactForm from '@/components/ContactForm';
 import { IconClock, IconMail, IconPhone, IconPin, IconWhatsApp } from '@/components/Icons';
 import { getSite } from '@/lib/data';
+import { alt } from '@/lib/site';
 
-export const metadata = { title: 'Contact Us', description: 'Talk to our gifting team on WhatsApp, phone or email.', alternates: { canonical: '/contact' } };
+export const metadata = { title: 'Contact Us', description: 'Talk to our gifting team on WhatsApp, phone or email.', alternates: alt('/contact') };
 
 export default async function Contact() {
   const site = await getSite();

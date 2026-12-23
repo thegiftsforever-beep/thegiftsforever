@@ -122,7 +122,7 @@ export default function Dashboard() {
         <StatCard icon={IconXCircle} title="Cancelled Orders" tone="text-red-600" badge={badge('#f8d7da', '#842029')}
           label1="Cancelled Count" value1={data?.cancelled.count ?? '–'} label2="Lost Revenue" value2={money(data?.cancelled.revenue)} />
         <StatCard icon={IconDollar} title="Net Profit / Volume" tone="text-emerald-700" badge={badge('#e2e3e5', '#41464b')}
-          label1="Total Order Count" value1={data?.net.count ?? '–'} label2="Net Profit" value2={money(data?.net.profit)} />
+          label1="Total Order Count" value1={data?.net.count ?? '–'} label2={`Net Profit (${data?.net.profitOrders ?? 0} orders with expense)`} value2={data?.net.profitOrders ? money(data.net.profit) : '–'} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">

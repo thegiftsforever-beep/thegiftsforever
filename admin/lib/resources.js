@@ -33,6 +33,7 @@ export const RESOURCES = {
   },
   blogs: { model: M.Blog, search: ['title'], slugFrom: 'title', images: ['coverImage'], sort: { createdAt: -1 } },
   pages: { model: M.ContentPage, search: ['title'], slugFrom: 'title', images: ['coverImage'], sort: { createdAt: -1 } },
+  'country-pages': { model: M.CountryPage, search: ['title', 'slug', 'country'], slugFrom: 'title', sort: { sort: 1, country: 1 } },
   slides: { model: M.Slide, search: ['title'], images: ['image'], sort: { sort: 1, createdAt: -1 } },
   orders: {
     model: M.Order,
@@ -40,6 +41,7 @@ export const RESOURCES = {
     seq: 'order',
     idField: 'oid',
     images: ['image'],
+    populate: [{ path: 'items.product', select: 'slug' }],
     sort: { createdAt: -1 },
   },
   inventory: { model: M.InventoryItem, search: ['name'], images: ['image'], sort: { createdAt: 1 } },

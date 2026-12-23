@@ -3,11 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import ProductCard from '@/components/ProductCard';
-import Reviews from '@/components/Reviews';
 import Faqs from '@/components/Faqs';
-import { getCategory, getCategoryProducts, getReviews } from '@/lib/data';
+import { getCategory, getCategoryProducts } from '@/lib/data';
 import { cleanHtml, hasH1, img } from '@/lib/utils';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, alt } from '@/lib/site';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -17,7 +16,7 @@ export async function generateMetadata({ params }) {
     title: c.metaTitle || c.name,
     description: c.metaDescription,
     keywords: c.metaKeywords,
-    alternates: { canonical: `/category/${c.slug}` },
+    alternates: alt(`/category/${c.slug}`),
     openGraph: { images: c.image ? [img(c.image)] : undefined },
   };
 }
@@ -28,10 +27,9 @@ export default async function CategoryPage({ params, searchParams }) {
   const c = await getCategory(slug);
   if (!c) notFound();
   const page = Math.max(1, Number(sp.page) || 1);
-  const [{ items, total }, reviews, sections] = await Promise.all([
+  const [{ items, total }, sections] = await Promise.all([
     // "View more" grows the list in steps of 24 instead of numbered pages
     getCategoryProducts(c._id, { limit: page * 24 }),
-    getReviews({ kind: 'category', category: c._id, limit: 6 }),
     // each sub category gets its own block of products, in sub category order
     Promise.all((c.children || []).map(async (k) => ({ k, ...(await getCategoryProducts(k._id, { limit: 8 })) }))),
   ]);
@@ -64,7 +62,7 @@ export default async function CategoryPage({ params, searchParams }) {
             {c.children.map((k) => (
               <Link key={k._id} href={`/category/${k.slug}`} className="flex items-center gap-3 border border-ink/10 bg-white pr-3 text-sm font-medium transition hover:border-wine">
                 <span className="relative h-20 w-20 shrink-0 bg-blush">
-                  <Image src={img(k.image)} alt="" fill sizes="80px" className="object-cover" />
+                  <Image src={img(k.image)} alt={k.name} fill sizes="80px" className="object-cover" />
                 </span>
                 {k.name}
               </Link>
@@ -108,7 +106,6 @@ export default async function CategoryPage({ params, searchParams }) {
 
       <Faqs items={c.faqs} title={`Frequently Asked Questions – Send ${c.name} to Pakistan`} />
 
-      <Reviews reviews={reviews} title={`What customers say about ${c.name}`} />
     </>
   );
 }

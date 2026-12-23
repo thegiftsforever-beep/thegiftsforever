@@ -8,7 +8,7 @@ import Faqs from '@/components/Faqs';
 import { cleanHtml, hasH1 } from '@/lib/utils';
 import { getAllCategories, getBlogs, getHomeRows, getReviews, getSite, getSlides } from '@/lib/data';
 import { img } from '@/lib/utils';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, alt } from '@/lib/site';
 
 export async function generateMetadata() {
   const { seo } = await getSite();
@@ -17,7 +17,7 @@ export async function generateMetadata() {
     ...(seo.description && { description: seo.description }),
     ...(seo.keywords && { keywords: seo.keywords }),
     ...((seo.title || seo.description) && { openGraph: { siteName: 'TheGiftsForever', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630 }], title: seo.title || undefined, description: seo.description || undefined } }),
-    alternates: { canonical: '/' },
+    alternates: alt('/'),
   };
 }
 
@@ -33,12 +33,13 @@ const FALLBACK_SLIDES = [
 ];
 
 export default async function Home() {
-  const [site, slides, categories, rows, reviews, blogs] = await Promise.all([
+  const [site, slides, categories, rows, reviews, waReviews, blogs] = await Promise.all([
     getSite(),
     getSlides(),
     getAllCategories(),
     getHomeRows(8),
-    getReviews({ limit: 6 }),
+    getReviews({ kind: 'google', limit: 6 }),
+    getReviews({ kind: 'whatsapp', limit: 6 }),
     getBlogs(3),
   ]);
   const topCats = categories.filter((c) => !c.parent && c.image).slice(0, 8);
@@ -114,7 +115,8 @@ export default async function Home() {
       )}
       <Faqs items={site.homeFaqs} title="Frequently Asked Questions – Send Gifts to Pakistan" />
 
-      <Reviews reviews={reviews} />
+      <Reviews reviews={reviews} title="What our customers say on Google" eyebrow="Google reviews" />
+      <Reviews reviews={waReviews} title="Messages from happy customers" eyebrow="WhatsApp reviews" />
 
       {blogs.length > 0 && (
         <section className="container-x mt-24">

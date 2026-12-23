@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Pager } from '@/components/ResourceTable';
+import { Pager, SITE } from '@/components/ResourceTable';
 import { previewSrc } from '@/components/ImageField';
 import { useToast } from '@/components/Toast';
 import { IconPlus, IconX } from '@/components/Icons';
@@ -119,6 +119,11 @@ function OrderView({ o, onSaved }) {
                   {it.image && <img src={previewSrc(it.image)} alt="" className="h-12 w-12 rounded object-cover" />}
                   <div>
                     <div className="font-medium">{it.name}</div>
+                    {it.product?.slug && (
+                      <a href={`${SITE}/product/${it.product.slug}`} target="_blank" rel="noreferrer" className="block break-all text-xs text-blue-600 underline">
+                        {`${SITE}/product/${it.product.slug}`}
+                      </a>
+                    )}
                     {Object.entries(it.options || {}).map(([k, v]) =>
                       typeof v === 'string' && v.startsWith('/api/uploads/') ? (
                         <a key={k} href={v} target="_blank" className="block text-xs text-blue-600 underline">{k}: view photo</a>

@@ -58,7 +58,7 @@ export default function CartDrawer() {
               {items.map((it) => (
                 <li key={it.key} className="flex gap-3 py-4">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-blush">
-                    <Image src={it.image || '/placeholder.svg'} alt="" fill sizes="64px" className="object-cover" />
+                    <Image src={it.image || '/placeholder.svg'} alt={it.name} fill sizes="64px" className="object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-medium">{it.name}</p>

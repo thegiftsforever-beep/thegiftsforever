@@ -53,7 +53,7 @@ export function PhotoInput({ value, onChange, label }) {
     <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-wine/30 bg-white p-3 text-sm">
       {value ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={value} alt="" className="h-12 w-12 rounded-lg object-cover" />
+        <img src={value} alt="Your uploaded photo" className="h-12 w-12 rounded-lg object-cover" />
       ) : (
         <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-blush text-wine-ink"><IconUpload width={18} height={18} /></span>
       )}

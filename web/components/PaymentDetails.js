@@ -61,6 +61,29 @@ export function DetailLine({ label, value }) {
   );
 }
 
+/** Every payment method as a row; clicking one opens its details. The order's own method starts open. */
+export function PaymentAccordion({ payments, initial }) {
+  const [open, setOpen] = useState(initial);
+  return (
+    <div className="space-y-3">
+      {payments.map((p) => {
+        const active = open === p.name;
+        return (
+          <div key={p.name} className={`rounded-2xl border ${active ? 'border-wine bg-blush/40' : 'border-ink/10'}`}>
+            <button type="button" onClick={() => setOpen(active ? null : p.name)} aria-expanded={active} className="flex w-full items-center gap-3 p-4 text-left font-semibold">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {p.image && <img src={p.image} alt={`${p.name} logo`} className="h-8 w-auto max-w-20 rounded object-contain" />}
+              <span className="flex-1">{p.name}</span>
+              <span className={`text-xl leading-none transition ${active ? 'rotate-45' : ''}`}>+</span>
+            </button>
+            {active && p.details && <div className="px-4 pb-4"><PaymentDetails details={p.details} /></div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /** All lines of one payment method, in a white card. */
 export function PaymentDetails({ details }) {
   return (

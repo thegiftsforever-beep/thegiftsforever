@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import { getPage } from '@/lib/data';
 import { cleanHtml, hasH1 } from '@/lib/utils';
+import { alt } from '@/lib/site';
 
 // Build each page on its first visit, then serve it from cache (revalidated with the layout, every 5 minutes).
 export async function generateStaticParams() {
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getPage(slug);
   if (!p) return {};
-  return { title: p.metaTitle || p.title, description: p.metaDescription, keywords: p.metaKeywords, alternates: { canonical: `/pages/${p.slug}` } };
+  return { title: p.metaTitle || p.title, description: p.metaDescription, keywords: p.metaKeywords, alternates: alt(`/pages/${p.slug}`) };
 }
 
 export default async function ContentPage({ params }) {

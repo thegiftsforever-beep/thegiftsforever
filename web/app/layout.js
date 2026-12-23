@@ -6,6 +6,7 @@ import HeaderClient from '@/components/HeaderClient';
 import CartDrawer from '@/components/CartDrawer';
 import Footer from '@/components/Footer';
 import MetaPixel from '@/components/MetaPixel';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { getAllCategories, getFooterPages, getMenuCategories, getRates, getSite } from '@/lib/data';
 import { SITE_URL } from '@/lib/site';
 
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }) {
     <html lang="en" className={`${inter.variable} ${poppins.variable} ${dancing.variable}`}>
       <body className="font-sans antialiased">
         <MetaPixel />
+        <GoogleAnalytics />
         <CurrencyProvider rates={rates}>
           <CartProvider>
             <HeaderClient menu={menu} site={site} />

@@ -3,8 +3,9 @@ import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { getBlogs } from '@/lib/data';
 import { img } from '@/lib/utils';
+import { alt } from '@/lib/site';
 
-export const metadata = { title: 'Gifting Blog', description: 'Gift ideas, occasion guides and flower care tips from TheGiftsForever.', alternates: { canonical: '/blogs' } };
+export const metadata = { title: 'Gifting Blog', description: 'Gift ideas, occasion guides and flower care tips from TheGiftsForever.', alternates: alt('/blogs') };
 
 export default async function Blogs() {
   const blogs = await getBlogs();

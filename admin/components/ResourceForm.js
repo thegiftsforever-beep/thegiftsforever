@@ -145,7 +145,9 @@ function Repeater({ f, value, onChange }) {
       {rows.map((row, i) => (
         <div key={i} className="mb-2 flex items-start gap-3">
           {f.columns.map((c) =>
-            c.textarea ? (
+            c.image ? (
+              <div key={c.k} className="w-28 shrink-0"><ImageField value={row[c.k]} onChange={(v) => set(i, c.k, v)} folder={c.folder || 'misc'} allowUrl={false} height="h-24" /></div>
+            ) : c.textarea ? (
               <textarea key={c.k} className="input min-h-20 flex-1" placeholder={c.placeholder} value={row[c.k] || ''} onChange={(e) => set(i, c.k, e.target.value)} />
             ) : (
               <input key={c.k} className={`input ${c.number ? 'w-28' : 'flex-1'}`} type={c.number ? 'number' : 'text'} placeholder={c.placeholder} value={row[c.k] ?? ''} onChange={(e) => set(i, c.k, c.number ? Number(e.target.value) : e.target.value)} />

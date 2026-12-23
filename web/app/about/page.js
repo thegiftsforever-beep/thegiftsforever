@@ -2,8 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { IconGift, IconHeart, IconShield, IconTruck } from '@/components/Icons';
+import { alt } from '@/lib/site';
 
-export const metadata = { title: 'About Us', description: 'The Gifts Forever sends flowers, cakes, chocolates, gift baskets, perfumes and customized hampers to your loved ones in Pakistan from anywhere in the world.', alternates: { canonical: '/about' } };
+export const metadata = { title: 'About Us', description: 'The Gifts Forever sends flowers, cakes, chocolates, gift baskets, perfumes and customized hampers to your loved ones in Pakistan from anywhere in the world.', alternates: alt('/about') };
 
 const VALUES = [
   [IconHeart, 'Made with heart', 'Every hamper is assembled by hand and checked twice before it leaves our studio.'],

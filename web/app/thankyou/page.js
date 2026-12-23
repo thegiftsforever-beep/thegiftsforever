@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Price } from '@/components/Currency';
 import { IconCheck, IconWhatsApp } from '@/components/Icons';
-import { PaymentDetails } from '@/components/PaymentDetails';
+import { PaymentAccordion } from '@/components/PaymentDetails';
 import Steps from '@/components/Steps';
 import { getSite } from '@/lib/data';
 import { orderFromCookie } from '@/lib/orderAccess';
@@ -33,7 +33,6 @@ export default async function ThankYou() {
   }
 
   const o = order;
-  const pay = site.payments.find((p) => p.name === o.paymentMethod);
   const firstName = (o.customer?.name || '').split(' ')[0];
   const r = o.receiver || {};
 
@@ -55,12 +54,9 @@ export default async function ThankYou() {
           <div className="rounded-2xl border border-ink/10 bg-white p-5">
             <h2 className="text-lg font-semibold">Your order is placed</h2>
             <p className="mt-1 text-sm text-muted">Please send the payment using the details below and upload the screenshot. Our team will confirm your order on WhatsApp.</p>
-            {pay?.details && (
-              <div className="mt-4">
-                <p className="mb-2 font-semibold">{pay.name}</p>
-                <PaymentDetails details={pay.details} />
-              </div>
-            )}
+            <div className="mt-4">
+              <PaymentAccordion payments={site.payments} initial={o.paymentMethod} />
+            </div>
             <div className="mt-4 flex items-center justify-between rounded-xl bg-blush/40 px-4 py-3 font-semibold">
               <span>Amount to pay</span>
               <span className="text-wine-ink"><Price value={o.total} /></span>
@@ -102,7 +98,7 @@ export default async function ThankYou() {
               <li key={i} className="flex gap-3 py-3">
                 <span className="relative shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {it.image ? <img src={it.image} alt="" className="h-16 w-16 rounded-lg border border-ink/10 object-cover" /> : <span className="block h-16 w-16 rounded-lg bg-blush" />}
+                  {it.image ? <img src={it.image} alt={it.name} className="h-16 w-16 rounded-lg border border-ink/10 object-cover" /> : <span className="block h-16 w-16 rounded-lg bg-blush" />}
                   <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs text-white">{it.qty}</span>
                 </span>
                 <div className="min-w-0 flex-1 text-sm">

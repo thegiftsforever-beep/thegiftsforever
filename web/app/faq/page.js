@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { IconChevronDown } from '@/components/Icons';
+import { alt } from '@/lib/site';
 
-export const metadata = { title: 'FAQs', description: 'Answers about delivery, payments, personalisation and more.', alternates: { canonical: '/faq' } };
+export const metadata = { title: 'FAQs', description: 'Answers about delivery, payments, personalisation and more.', alternates: alt('/faq') };
 
 const FAQ = [
   ['Do you offer same-day delivery?', 'Yes. Orders placed before 4 PM are delivered the same day in Karachi. Other major cities receive gifts within 24–48 hours.'],

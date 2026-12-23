@@ -23,7 +23,7 @@ export async function GET(req) {
   const to = sp.get('to') ? new Date(sp.get('to') + 'T23:59:59.999') : new Date();
   const range = { $gte: from, $lte: to };
 
-  const [products, categories, blogs, sliders, forms, orders, delivered, confirmed, cancelled, totalInRange, daily] =
+  const [products, categories, blogs, sliders, forms, orders, delivered, confirmed, cancelled, totalInRange, daily, withProfit] =
     await Promise.all([
       Product.countDocuments(),
       Category.countDocuments(),
@@ -46,6 +46,11 @@ export async function GET(req) {
         },
         { $sort: { _id: 1 } },
       ]),
+      // profit only counts orders where the admin entered an expense
+      Order.aggregate([
+        { $match: { createdAt: range, expense: { $gt: 0 }, status: { $nin: ['cancelled', 'failed', 'returned', 'refunded'] } } },
+        { $group: { _id: null, count: { $sum: 1 }, profit: { $sum: '$profit' } } },
+      ]).then((r) => r[0] || { count: 0, profit: 0 }),
     ]);
 
   return NextResponse.json({
@@ -53,7 +58,7 @@ export async function GET(req) {
     delivered,
     confirmed,
     cancelled,
-    net: { count: totalInRange, profit: delivered.revenue - delivered.cost },
+    net: { count: totalInRange, profit: withProfit.profit, profitOrders: withProfit.count },
     daily,
   });
 }

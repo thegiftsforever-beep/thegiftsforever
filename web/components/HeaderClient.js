@@ -34,10 +34,8 @@ export default function HeaderClient({ menu, site }) {
     if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
   }
 
-  const links = [
-    ['Shop', '/categories'],
-    ...menu.slice(0, 4).map((c) => [c.name, `/category/${c.slug}`]),
-  ];
+  // menu categories in admin sort order; each shows its sub categories in a dropdown
+  const links = menu.slice(0, 8).map((c) => [c.name, `/category/${c.slug}`, c.children || []]);
 
   const searchBox = (
     <form onSubmit={submit} className="flex h-[46px] w-full items-center gap-2 rounded-full border border-ink/10 bg-white pl-4 pr-1.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus-within:border-wine focus-within:ring-2 focus-within:ring-wine/30">
@@ -92,10 +90,20 @@ export default function HeaderClient({ menu, site }) {
         </div>
         <div className="px-4 pb-3 md:hidden">{searchBox}</div>
         <nav className="hidden h-12 w-full items-center justify-center gap-8 border-t border-ink/[0.08] px-7 xl:flex">
-          {links.map(([l, h]) => (
-            <Link key={h} href={h} className={`whitespace-nowrap text-[14.5px] font-medium transition hover:text-wine-ink ${pathname === h ? 'text-wine-ink' : 'text-ink/80'}`}>
-              {l}
-            </Link>
+          {links.map(([l, h, kids]) => (
+            <div key={h} className="group relative flex h-full items-center">
+              <Link href={h} className={`flex items-center gap-1 whitespace-nowrap text-[14.5px] font-medium transition hover:text-wine-ink ${pathname === h ? 'text-wine-ink' : 'text-ink/80'}`}>
+                {l}
+                {kids.length > 0 && <span aria-hidden className="text-[10px]">▼</span>}
+              </Link>
+              {kids.length > 0 && (
+                <div className="invisible absolute left-1/2 top-full z-50 min-w-56 -translate-x-1/2 rounded-xl border border-ink/10 bg-white py-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  {kids.map((k) => (
+                    <Link key={k.slug} href={`/category/${k.slug}`} className="block whitespace-nowrap px-4 py-2 text-sm text-ink/80 hover:bg-blush/50 hover:text-wine-ink">{k.name}</Link>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
         </nav>
       </header>
@@ -110,12 +118,20 @@ export default function HeaderClient({ menu, site }) {
               <button onClick={() => setOpen(false)} aria-label="Close menu"><IconX /></button>
             </div>
             <nav className="flex-1 overflow-y-auto p-4">
-              {links.map(([l, h]) => (
-                <Link key={h} href={h} className="block border-b border-ink/5 py-3.5 text-[16px] font-medium">{l}</Link>
+              {links.map(([l, h, kids]) => (
+                <div key={h} className="border-b border-ink/5">
+                  <Link href={h} className="block py-3.5 text-[16px] font-medium">{l}</Link>
+                  {kids.length > 0 && (
+                    <div className="-mt-1 mb-3 flex flex-wrap gap-2">
+                      {kids.map((k) => <Link key={k.slug} href={`/category/${k.slug}`} className="rounded-full bg-blush px-3 py-1.5 text-sm text-wine-ink">{k.name}</Link>)}
+                    </div>
+                  )}
+                </div>
               ))}
-              <div className="mt-6 eyebrow">More occasions</div>
+              <Link href="/categories" className="block border-b border-ink/5 py-3.5 text-[16px] font-medium">All categories</Link>
+              {menu.length > 8 && <div className="mt-6 eyebrow">More occasions</div>}
               <div className="mt-3 flex flex-wrap gap-2">
-                {menu.slice(4).map((c) => (
+                {menu.slice(8).map((c) => (
                   <Link key={c.slug} href={`/category/${c.slug}`} className="rounded-full bg-blush px-3 py-1.5 text-sm text-wine-ink">{c.name}</Link>
                 ))}
               </div>

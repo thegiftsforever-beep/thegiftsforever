@@ -9,3 +9,9 @@ export const SITE_URL =
   process.env.VERCEL_ENV === 'production'
     ? LIVE_URL
     : (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace('://www.', '://').replace(/\/+$/, '');
+
+/**
+ * Canonical plus hreflang for a path. The site has one English version for every country, so each page
+ * names itself for English and as the x-default.
+ */
+export const alt = (path) => ({ canonical: path, languages: { en: path, 'x-default': path } });

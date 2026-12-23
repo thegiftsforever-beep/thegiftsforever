@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { dbConnect } from './db';
-import { Blog, Category, ContentPage, Product, Review, Slide, Website } from './models';
+import { Blog, Category, ContentPage, CountryPage, Product, Review, Slide, Website } from './models';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const visible = { active: true, hidden: { $ne: true } };
@@ -22,10 +22,11 @@ export const getSite = cache(async () => {
     homeContent: w?.homeContent || '',
     seo: { title: w?.metaTitle || '', description: w?.metaDescription || '', keywords: w?.metaKeywords || '' },
     homeFaqs: (w?.homeFaqs || []).map(({ q, a }) => ({ q, a })),
+    shop: { title: w?.shopMetaTitle || '', description: w?.shopMetaDescription || '', keywords: w?.shopMetaKeywords || '', content: w?.shopContent || '', faqs: (w?.shopFaqs || []).map(({ q, a }) => ({ q, a })) },
     delivery: w?.deliveryOptions?.length ? w.deliveryOptions.map(({ name, price }) => ({ name, price })) : DEFAULT_DELIVERY,
     freeOver: w?.freeDeliveryOver ?? 10000,
     payments: w?.paymentMethods?.length
-      ? w.paymentMethods.map(({ name, details }) => ({ name, details }))
+      ? w.paymentMethods.map(({ name, details, image }) => ({ name, details, image: image || '' }))
       : [{ name: 'Bank Transfer', details: w?.bankDetails || '' }],
     social: {
       facebook: w?.facebook || 'https://www.facebook.com/thegiftsforever/',
@@ -40,7 +41,9 @@ export const getSite = cache(async () => {
 
 export const getMenuCategories = cache(async () => {
   await dbConnect();
-  return plain(await Category.find({ ...visible, showOnMenu: true }, 'name slug image').sort({ sort: 1, name: 1 }).limit(12).lean());
+  const menu = await Category.find({ ...visible, showOnMenu: true }, 'name slug image').sort({ sort: 1, name: 1 }).limit(12).lean();
+  const kids = await Category.find({ ...visible, parent: { $in: menu.map((c) => c._id) } }, 'name slug parent').sort({ sort: 1, name: 1 }).lean();
+  return plain(menu.map((c) => ({ ...c, children: kids.filter((k) => String(k.parent) === String(c._id)).map(({ name, slug }) => ({ name, slug })) })));
 });
 
 async function getAllCategoriesUncached() {
@@ -87,8 +90,10 @@ const SORTS = {
 
 async function getCategoryProductsUncached(categoryId, { sort = 'featured', page = 1, limit = 24, min, max } = {}) {
   await dbConnect();
-  const cat = await Category.findById(categoryId, 'includeFrom').lean();
-  const ids = [categoryId, ...(cat?.includeFrom || [])];
+  const cat = await Category.findById(categoryId, 'includeFrom parent').lean();
+  // a main category also lists its sub categories' products; a sub category also lists products added to its main category
+  const subs = await Category.find({ ...visible, $or: [{ parent: categoryId }, { alsoIn: categoryId }] }, '_id').lean();
+  const ids = [categoryId, ...(cat?.includeFrom || []), ...subs.map((x) => x._id), ...(cat?.parent ? [cat.parent] : [])];
   const filter = { ...visible, $or: [{ category: { $in: ids } }, { categories: { $in: ids } }] };
   if (min || max) filter.price = { ...(min ? { $gte: Number(min) } : {}), ...(max ? { $lte: Number(max) } : {}) };
   const order = sort === 'featured' ? { featuredOnCategory: -1, featured: -1, createdAt: -1 } : SORTS[sort] || SORTS.latest;
@@ -200,6 +205,27 @@ export async function getPage(slug) {
   await dbConnect();
   const p = await ContentPage.findOne({ slug, active: true }).lean();
   return p ? plain(p) : null;
+}
+
+async function getCountryPageUncached(slug) {
+  await dbConnect();
+  const p = await CountryPage.findOne({ slug, active: true }).lean();
+  return p ? plain(p) : null;
+}
+export const getCountryPage = unstable_cache(getCountryPageUncached, ['getCountryPage'], { revalidate: 300 });
+
+/** Everything the sitemaps list, with last-modified dates. */
+export async function getSitemapData() {
+  await dbConnect();
+  const f = (M, q = {}) => M.find({ active: true, ...q }, 'slug kind updatedAt').lean();
+  const [products, categories, blogs, pages, countries] = await Promise.all([
+    f(Product, { hidden: { $ne: true } }),
+    f(Category, { hidden: { $ne: true } }),
+    f(Blog),
+    f(ContentPage),
+    f(CountryPage),
+  ]);
+  return plain({ products, categories, blogs, pages, countries });
 }
 
 export const getFooterPages = cache(async () => {

@@ -9,7 +9,7 @@ import { getModifierRows, getProduct, getRelated, getReviews, getSite, getSugges
 import { IconStar } from '@/components/Icons';
 import { cleanHtml, img, salePrice } from '@/lib/utils';
 import { Price } from '@/components/Currency';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, alt } from '@/lib/site';
 
 // Build each page on its first visit, then serve it from cache (revalidated with the layout, every 5 minutes).
 export async function generateStaticParams() {
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
     title: p.name,
     description: p.metaDescription || p.shortDescription?.replace(/<[^>]+>/g, '').slice(0, 160),
     keywords: p.metaKeywords,
-    alternates: { canonical: `/product/${p.slug}` },
+    alternates: alt(`/product/${p.slug}`),
     openGraph: { images: p.coverImage ? [img(p.coverImage)] : undefined },
   };
 }
@@ -120,7 +120,7 @@ export default async function ProductPage({ params }) {
                   {items.map((m) => (
                     <Link key={m._id} href={`/product/${m.slug}`} className="w-32 shrink-0">
                       <div className="relative aspect-square overflow-hidden rounded-xl bg-blush">
-                        <Image src={img(m.coverImage)} alt="" fill sizes="128px" className="object-cover" />
+                        <Image src={img(m.coverImage)} alt={m.name} fill sizes="128px" className="object-cover" />
                       </div>
                       <p className="mt-1.5 line-clamp-2 text-xs font-medium">{m.name}</p>
                       <p className="text-xs font-bold text-wine-ink"><Price value={salePrice(m.price)} /></p>

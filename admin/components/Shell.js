@@ -19,6 +19,7 @@ const MENU = [
   },
   { label: 'Blogs', icon: IconLayers, children: [['All Blogs', '/blogs'], ['Add Blog', '/blogs/new']] },
   { label: 'Content Pages', icon: IconLayers, children: [['All Pages', '/pages'], ['Add Page', '/pages/new']] },
+  { label: 'Country Pages', icon: IconLayers, children: [['All Country Pages', '/country-pages'], ['Add Country Page', '/country-pages/new']] },
   { label: 'Slider', href: '/slides', icon: IconImage },
   { label: 'Orders', href: '/orders', icon: IconCart },
   { label: 'Inventory Management', href: '/inventory', icon: IconDb },

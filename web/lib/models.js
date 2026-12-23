@@ -152,6 +152,27 @@ const ContentPageSchema = new Schema(
 );
 export const ContentPage = model('ContentPage', ContentPageSchema);
 
+// "Send gifts to Pakistan from <country>" landing pages, served at the site root (/<slug>).
+const CountryPageSchema = new Schema(
+  {
+    title: { type: String, required: true },
+    slug: { type: String, required: true, unique: true },
+    kind: { type: String, enum: ['to', 'from'], default: 'to', index: true },
+    country: String,
+    content: String,
+    metaTitle: String,
+    metaDescription: String,
+    metaKeywords: String,
+    faqs: [FaqItem],
+    // extra JSON-LD from the SEO sheet (WebPage, BreadcrumbList, FAQPage...)
+    schema: String,
+    active: { type: Boolean, default: true },
+    sort: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+export const CountryPage = model('CountryPage', CountryPageSchema);
+
 const SlideSchema = new Schema(
   {
     image: { type: String, required: true },
@@ -293,7 +314,7 @@ export const InventoryLog = model('InventoryLog', InventoryLogSchema);
 
 // ---------- websites (multi-site switcher) ----------
 const DeliveryOption = new Schema({ name: String, price: Number }, { _id: false });
-const PaymentOption = new Schema({ name: String, details: String }, { _id: false });
+const PaymentOption = new Schema({ name: String, details: String, image: String }, { _id: false });
 
 const WebsiteSchema = new Schema(
   {
@@ -312,6 +333,12 @@ const WebsiteSchema = new Schema(
     metaDescription: String,
     metaKeywords: String,
     homeFaqs: [FaqItem],
+    // Shop (all categories) page
+    shopContent: String,
+    shopMetaTitle: String,
+    shopMetaDescription: String,
+    shopMetaKeywords: String,
+    shopFaqs: [FaqItem],
     facebook: String,
     instagram: String,
     tiktok: String,

@@ -194,6 +194,8 @@ export default function CheckoutForm({ delivery, payments, freeOver }) {
                   <div key={p.name} className={`rounded-2xl border p-4 ${active ? 'border-wine bg-blush/40' : 'border-ink/10'}`}>
                     <label className="flex cursor-pointer items-center gap-3 font-semibold">
                       <input type="radio" name="pay" value={p.name} checked={active} onChange={(e) => { t('paymentMethod').onChange(e); paymentInfoAdded(); }} className="accent-[#d8a2a2]" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {p.image && <img src={p.image} alt={`${p.name} logo`} className="h-8 w-auto max-w-20 rounded object-contain" />}
                       {p.name}
                     </label>
                     {active && p.details && (
