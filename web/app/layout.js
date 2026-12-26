@@ -27,6 +27,8 @@ export const metadata = {
     'Send flowers, cakes, chocolates, gift hampers and personalised gifts to Pakistan. Same-day delivery in Karachi and fast nationwide delivery.',
   openGraph: { siteName: 'TheGiftsForever', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
+  // Google Search Console ownership
+  verification: { google: '1w9fWcvRwFCn0b5P-00w7rDsAOR17iKvbn2jjvZhzGU' },
 };
 
 export default async function RootLayout({ children }) {
