@@ -64,8 +64,8 @@ export default async function CountryLanding({ params }) {
       {content && (
         <article className="prose-gift container-x mt-20 max-w-4xl rounded-3xl bg-white p-6 sm:p-12" dangerouslySetInnerHTML={{ __html: content }} />
       )}
-      {/* the sheet HTML usually has its own FAQ section already */}
-      {!(p.faqs?.[0] && content.includes(p.faqs[0].q)) && <Faqs items={p.faqs} title="Frequently Asked Questions" />}
+      {/* FAQs live only here, as a click-to-open list under the content */}
+      <Faqs items={p.faqs} title="Frequently Asked Questions" />
     </>
   );
 }
