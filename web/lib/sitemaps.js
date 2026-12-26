@@ -16,7 +16,7 @@ export function urlset(rows) {
 }
 
 export function index(lastmods) {
-  const body = SITEMAPS.map((n) => `<sitemap><loc>${LIVE_URL}/sitemaps/${n}.xml</loc>${lastmods[n] ? `<lastmod>${lastmods[n]}</lastmod>` : ''}</sitemap>`).join('');
+  const body = SITEMAPS.filter((n) => n in lastmods).map((n) => `<sitemap><loc>${LIVE_URL}/sitemaps/${n}.xml</loc>${lastmods[n] ? `<lastmod>${lastmods[n]}</lastmod>` : ''}</sitemap>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</sitemapindex>`;
 }
 
